@@ -29,11 +29,11 @@ export interface SelectProps {
 	size?: SelectSize
 	/** Label rendered above the trigger. */
 	label?: ReactNode
-	/** Renders a red asterisk after the label (purely visual; pair with `aria-required` if needed for semantics). */
+	/** Renders a red asterisk after the label and tells a screen reader that the field is required. */
 	required?: boolean
 	/** Tooltip text exposed via the info icon next to the label. */
 	helperText?: string
-	/** Error message rendered below the trigger. When set, the trigger gets a red border. */
+	/** Error message rendered below the trigger and announced with it. When set, the trigger gets a red border. */
 	error?: ReactNode
 	/** Placeholder shown inside an empty trigger (italic, secondary text). */
 	placeholder?: string
@@ -80,6 +80,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) =>
 	const reactId = useId()
 	const id = idProp ?? `select-${reactId}`
 	const listboxId = `${id}-listbox`
+	const errorId = `${id}-error`
 
 	const isControlled = controlledValue !== undefined
 	const [uncontrolledValue, setUncontrolledValue] = useState<string | string[]>(() => {
@@ -265,7 +266,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) =>
 				>
 					<span>
 						{label}
-						{required && <span className="ml-[0.25em] text-npi-status-error">*</span>}
+						{required && (
+							<>
+								<span aria-hidden className="ml-[0.25em] text-npi-status-error">*</span>
+								<span className="sr-only"> (povinné)</span>
+							</>
+						)}
 					</span>
 					{helperText && (
 						<span
@@ -288,6 +294,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) =>
 				aria-expanded={open}
 				aria-controls={listboxId}
 				aria-invalid={hasError || undefined}
+				aria-describedby={hasError ? errorId : undefined}
 				onClick={() => !disabled && setOpen(o => !o)}
 				onKeyDown={onTriggerKeyDown}
 				className={
@@ -429,7 +436,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>((props, ref) =>
 				</div>
 			)}
 			{hasError && (
-				<p className="text-right font-npi-sans text-[0.875rem] leading-[1.3] text-npi-status-error">
+				<p id={errorId} className="text-right font-npi-sans text-[0.875rem] leading-[1.3] text-npi-status-error">
 					{error}
 				</p>
 			)}

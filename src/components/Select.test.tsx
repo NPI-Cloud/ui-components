@@ -30,3 +30,26 @@ describe('Select option status', () => {
 		expect(getByRole('button').textContent).toContain('Workshop A (volná místa: 3)')
 	})
 })
+
+describe('Select required and error', () => {
+	test('a required select says so in its accessible name, not by the asterisk alone', () => {
+		const { getByRole } = render(<Select label="Kraj" required options={[{ value: 'a', label: 'Praha' }]} />)
+		const trigger = getByRole('button')
+		const label = document.querySelector(`label[for="${trigger.id}"]`)
+		expect(label?.textContent).toBe('Kraj* (povinné)')
+		expect(label?.querySelector('[aria-hidden]')?.textContent).toBe('*')
+	})
+
+	test('the error is announced with the trigger it belongs to', () => {
+		const { getByRole } = render(<Select label="Kraj" error="Vyplňte prosím kraj." options={[{ value: 'a', label: 'Praha' }]} />)
+		const trigger = getByRole('button')
+		expect(trigger.getAttribute('aria-invalid')).toBe('true')
+		const described = trigger.getAttribute('aria-describedby')
+		expect(described ? document.getElementById(described)?.textContent : null).toBe('Vyplňte prosím kraj.')
+	})
+
+	test('without an error the trigger points at no description', () => {
+		const { getByRole } = render(<Select label="Kraj" options={[{ value: 'a', label: 'Praha' }]} />)
+		expect(getByRole('button').hasAttribute('aria-describedby')).toBe(false)
+	})
+})
