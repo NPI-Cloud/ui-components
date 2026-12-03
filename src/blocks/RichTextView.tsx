@@ -1,6 +1,7 @@
 'use client'
 
-import { tableSpan, tableCellHasContent } from './table-grid'
+import { richTextTableAlign, tableCellHasContent, tableSpan, richTextTableTone } from './table-grid'
+import { tableCellJustifyClass, tableLookClassNames } from './table-look'
 
 import { normalizeAnchor } from '../anchor'
 import { Link } from '../components/ui-primitives'
@@ -97,8 +98,6 @@ function renderLeaf(leaf: SlateText, key: number): ReactNode {
 	return <Fragment key={key}>{content}</Fragment>
 }
 
-const TABLE_CELL_JUSTIFY: Record<string, string> = { center: 'text-center', end: 'text-right' }
-
 // Header cells are marked two ways and both count: `header: true` on the cell (rvp.cz migration)
 // or the editor's `headerScope` (`'row'` on a row's first cell; `'table'` on the row → `headerRow`).
 // Cell blocks are ordinary paragraphs — the cell padding frames them, so their outer
@@ -106,16 +105,40 @@ const TABLE_CELL_JUSTIFY: Record<string, string> = { center: 'text-center', end:
 function renderTableCell(node: SlateElement, key: number, headerRow: boolean, references: RichTextReferences): ReactNode {
 	if (node.covered === true && !tableCellHasContent(node)) return null
 	const children = (Array.isArray(node.children) ? node.children : []).map((child, i) => renderNode(child, i, references))
-	const justify = typeof node.justify === 'string' ? TABLE_CELL_JUSTIFY[node.justify] : undefined
-	const cellClassName = `px-npi-4 py-npi-2 align-top [&>:first-child]:mt-0 [&>:last-child]:mb-0${justify ? ` ${justify}` : ''}`
+	const cellClassName = `${tableCellJustifyClass(node.justify)} [&>:first-child]:mt-0 [&>:last-child]:mb-0`
 	const header = node.header === true || node.headerScope === 'row' || headerRow
 	return header
 		? <th rowSpan={tableSpan(node.rowSpan)} colSpan={tableSpan(node.colSpan)} key={key} scope={node.headerScope === 'row' ? 'row' : 'col'} className={`${cellClassName} font-bold`}>{children}</th>
 		: <td rowSpan={tableSpan(node.rowSpan)} colSpan={tableSpan(node.colSpan)} key={key} className={cellClassName}>{children}</td>
 }
 
+// The system table look (`tableLookClassNames`): row dividers, no outlines, the author's tone
+// (white / grey panel) and placement (start / centre) read from the table node.
+function renderTable(node: SlateElement, key: number, references: RichTextReferences): ReactNode {
+	const look = tableLookClassNames(richTextTableTone(node.tone), richTextTableAlign(node.align))
+	const rows = (Array.isArray(node.children) ? node.children : []).map((row, i) =>
+		isText(row) ? renderLeaf(row, i) : renderTableRow(row, i, references))
+	return (
+		<div key={key} className={look.frame}>
+			<table className={look.table}>
+				<tbody>{rows}</tbody>
+			</table>
+		</div>
+	)
+}
+
+// A header row (`headerScope: 'table'`) turns every cell into a `<th>`; the cells are rendered here
+// rather than through the generic recursion so they can see the row and the table's look.
+function renderTableRow(node: SlateElement, key: number, references: RichTextReferences): ReactNode {
+	const headerRow = node.headerScope === 'table'
+	const cells = (Array.isArray(node.children) ? node.children : []).map((cell, i) =>
+		isText(cell) ? renderLeaf(cell, i) : renderTableCell(cell, i, headerRow, references))
+	return <tr key={key}>{cells}</tr>
+}
+
 function renderNode(node: SlateNode, key: number, references: RichTextReferences): ReactNode {
 	if (isText(node)) return renderLeaf(node, key)
+	if (node.type === 'table') return renderTable(node, key, references)
 	// Element nodes come from free-form JSON and can lack `children` — render them empty, don't crash.
 	const children = (Array.isArray(node.children) ? node.children : []).map((child, i) => renderNode(child, i, references))
 	switch (node.type) {
@@ -193,25 +216,8 @@ function renderNode(node: SlateNode, key: number, references: RichTextReferences
 			// the surface — 40px padding, 24px radius per design. First/last child margins are zeroed
 			// so the padding alone frames the content (headings carry a 48px section margin).
 			return <div key={key} className="rounded-npi-m bg-npi-bg-light p-npi-10 [&>:first-child]:mt-0 [&>:last-child]:mb-0">{children}</div>
-		case 'table':
-			// Migrated rvp.cz table (`table > tableRow > tableCell > blocks`). No cell outlines per
-			// the no-thin-borders rule — zebra row tint + cell padding structure the grid; the
-			// wrapper's own horizontal scroll keeps wide tables from stretching the page.
-			return (
-				<div key={key} className="overflow-x-auto rounded-npi-s">
-					<table className="w-full border-collapse text-left">
-						<tbody>{children}</tbody>
-					</table>
-				</div>
-			)
-		case 'tableRow': {
-			// A header row (`headerScope: 'table'`) turns every cell into a `<th>`; the cells are
-			// rendered here rather than through the generic recursion so they can see the row.
-			const headerRow = node.headerScope === 'table'
-			const cells = (Array.isArray(node.children) ? node.children : []).map((cell, i) =>
-				isText(cell) ? renderLeaf(cell, i) : renderTableCell(cell, i, headerRow, references))
-			return <tr key={key} className="odd:bg-npi-bg-light">{cells}</tr>
-		}
+		case 'tableRow':
+			return renderTableRow(node, key, references)
 		case 'tableCell':
 			return renderTableCell(node, key, false, references)
 		case 'testimonial': {

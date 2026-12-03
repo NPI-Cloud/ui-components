@@ -50,3 +50,14 @@ export function tableCellHasContent(value: unknown): boolean {
 	if (node.referenceId || node.videoUrl || node.href || (typeof node.type === 'string' && node.type !== 'tableCell')) return true
 	return Array.isArray(node.children) && node.children.some(tableCellHasContent)
 }
+
+/**
+ * Table-level look the author picks; everything else (dividers, cell padding, header weight) is
+ * the system's. Both are stored only when they differ from the default, so a table without either
+ * key — every migrated rvp.cz table — is the white, start-aligned one.
+ */
+export type RichTextTableTone = 'white' | 'grey'
+export type RichTextTableAlign = 'start' | 'center'
+
+export const richTextTableTone = (value: unknown): RichTextTableTone => value === 'grey' ? 'grey' : 'white'
+export const richTextTableAlign = (value: unknown): RichTextTableAlign => value === 'center' ? 'center' : 'start'
