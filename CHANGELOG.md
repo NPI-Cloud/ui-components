@@ -1,5 +1,16 @@
 # @npicz/ui-components
 
+## 0.6.0
+
+### Minor Changes
+
+- 46796bb: MediaBlock: an optional `align` (`start` | `center`, exported as `mediaBlockAligns` / `MediaBlockAlign`). With `center`, an `auto`-aspect image keeps its natural width, capped to the column, and is centred; `start` (default) fills the column as before. RichTextView passes the media node's `align` through.
+- 17d1464: `RichTextView` renders tables in the system look: a 1 px `gray-200` divider between rows, no outlines or zebra tint, bold header cells. A table node's `tone: 'grey'` paints it on a grey panel and `align: 'center'` centres it; a table is as wide as its content, capped at the column. New exports: `tableLookClassNames`, `tableCellJustifyClass`, `richTextTableTone`, `richTextTableAlign` and the `RichTextTableTone` / `RichTextTableAlign` types.
+
+### Patch Changes
+
+- c43bc97: Select announces what it shows: a `required` select reads „(povinné)" in its accessible name instead of relying on the asterisk alone, and an `error` is linked to the trigger with `aria-describedby`, so a screen reader hears it on the field it belongs to.
+
 ## 0.5.0
 
 ### Minor Changes
