@@ -47,6 +47,8 @@ export { MapAddressBlock, type MapAddressBlockProps } from './MapAddressBlock'
 export { MapBlock, type MapBlockMode, type MapBlockProps, type MapBlockRegion } from './MapBlock'
 export {
 	MediaBlock,
+	type MediaBlockAlign,
+	mediaBlockAligns,
 	type MediaBlockAspect,
 	mediaBlockAspects,
 	type MediaBlockCaptionAlign,

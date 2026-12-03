@@ -23,6 +23,9 @@ export type MediaBlockCaptionDisplay = (typeof mediaBlockCaptionDisplays)[number
 export const mediaBlockCaptionAligns = ['start', 'center'] as const
 export type MediaBlockCaptionAlign = (typeof mediaBlockCaptionAligns)[number]
 
+export const mediaBlockAligns = ['start', 'center'] as const
+export type MediaBlockAlign = (typeof mediaBlockAligns)[number]
+
 export interface MediaBlockProps {
 	/** Static image URL — shown when no parseable `videoUrl` is provided. */
 	imageUrl?: string | null
@@ -51,6 +54,13 @@ export interface MediaBlockProps {
 	captionDisplay?: MediaBlockCaptionDisplay
 	/** Horizontal alignment of the `below` caption line; the media itself keeps its own placement. Defaults to `start`. */
 	captionAlign?: MediaBlockCaptionAlign
+	/**
+	 * Horizontal placement of a still image in `auto` aspect. `start` (default) fills the column.
+	 * `center` keeps the image at its natural width, capped to the column, and centres it, so a
+	 * picture narrower than the text sits in the middle. Framed aspects, video and placeholder always
+	 * span the column and ignore it.
+	 */
+	align?: MediaBlockAlign
 	/** Placeholder text shown when neither URL is provided. */
 	placeholderLabel?: string
 	/**
@@ -104,6 +114,7 @@ export function MediaBlock(
 		source,
 		captionDisplay = 'below',
 		captionAlign = 'start',
+		align = 'start',
 		placeholderLabel = 'Vizuál, foto, video',
 		aspect = '16:9',
 		fit = 'cover',
@@ -146,7 +157,7 @@ export function MediaBlock(
 						height={imageHeight ?? undefined}
 						sizes="(min-width: 1080px) 1016px, 100vw"
 						priority={priority}
-						className="h-auto w-full rounded-npi-xxs"
+						className={clsx('h-auto rounded-npi-xxs', align === 'center' ? 'mx-auto block w-auto max-w-full' : 'w-full')}
 					/>
 				)
 				: (

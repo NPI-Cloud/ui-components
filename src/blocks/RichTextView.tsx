@@ -242,6 +242,7 @@ function renderNode(node: SlateNode, key: number, references: RichTextReferences
 					videoUrl={asString(node.videoUrl) || undefined}
 					caption={asString(node.caption) || undefined}
 					captionAlign={node.captionAlign === 'center' ? 'center' : 'start'}
+					align={node.align === 'center' ? 'center' : 'start'}
 					aspect={asMediaAspect(node.aspect)}
 					fit={node.fit === 'contain' ? 'contain' : 'cover'}
 				/>

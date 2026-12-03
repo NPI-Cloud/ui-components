@@ -253,3 +253,32 @@ describe('RichTextView media caption alignment', () => {
 		}
 	})
 })
+
+describe('RichTextView media image alignment', () => {
+	const mediaDocument = (aspect: string, align?: string) => ({
+		children: [{ type: 'media', referenceId: 'img', videoUrl: '', caption: '', aspect, fit: 'cover', align, children: [{ text: '' }] }],
+	})
+	const references = { img: { url: 'https://files.test/obrazek.png', alt: 'Obrázek' } }
+	const imageClasses = (html: string) => (html.match(/<img[^>]*class="([^"]*)"/)?.[1] ?? '').split(/\s+/)
+
+	test('centres an auto-aspect image at its natural width when the block asks for it', () => {
+		const classes = imageClasses(renderToStaticMarkup(<RichTextView value={mediaDocument('auto', 'center')} references={references} />))
+		expect(classes).toContain('mx-auto')
+		expect(classes).toContain('max-w-full')
+		expect(classes).not.toContain('w-full')
+	})
+
+	test('keeps an auto-aspect image filling the column by default and for an unknown value', () => {
+		for (const align of [undefined, 'start', 'right']) {
+			const classes = imageClasses(renderToStaticMarkup(<RichTextView value={mediaDocument('auto', align)} references={references} />))
+			expect(classes).toContain('w-full')
+			expect(classes).not.toContain('mx-auto')
+		}
+	})
+
+	test('leaves a framed image spanning the column even when centred', () => {
+		const html = renderToStaticMarkup(<RichTextView value={mediaDocument('16:9', 'center')} references={references} />)
+		expect(html).toContain('aspect-[16/9]')
+		expect(html).not.toContain('mx-auto')
+	})
+})
