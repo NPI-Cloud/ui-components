@@ -41,15 +41,38 @@ describe('RichTextView table rendering', () => {
 		expect(html).toContain('Plocha')
 	})
 
-	test('header cells are bold, rows zebra-tinted, no border classes (no-thin-borders rule)', () => {
+	test('the system look divides rows with one line and draws no cell outlines', () => {
 		const html = renderToStaticMarkup(<RichTextView value={tableDocument} />)
 		expect(html).toContain('font-bold')
-		expect(html).toContain('odd:bg-npi-bg-light')
-		// No 1px outlines or divider strips — `border-collapse` (layout, not a border) is the only
-		// border-prefixed utility allowed.
+		expect(html).toContain('[&amp;_tr+tr&gt;*]:border-t')
+		expect(html).toContain('[&amp;_tr+tr&gt;*]:border-npi-gray-200')
+		// No frame, no vertical lines and no zebra tint: the dividers are the only lines.
 		expect(html).not.toMatch(/[" ]border[" ]/)
-		expect(html).not.toMatch(/border-[trblxy][ "-]/)
-		expect(html).not.toContain('divide-')
+		expect(html).not.toMatch(/[" ]border-[lrxy][ "-]/)
+		expect(html).not.toContain('odd:')
+	})
+
+	test('a table without tone or alignment is the white one at the start of the column', () => {
+		const html = renderToStaticMarkup(<RichTextView value={tableDocument} />)
+		expect(html).not.toContain('bg-npi-gray-200/30')
+		expect(html).not.toContain('mx-auto')
+		expect(html).toContain('[&amp;_tr&gt;*]:py-npi-4')
+	})
+
+	test('the grey tone paints a panel and the centre alignment centres the table', () => {
+		const [table] = tableDocument.children
+		const html = renderToStaticMarkup(<RichTextView value={{ children: [{ ...table, tone: 'grey', align: 'center' }] }} />)
+		expect(html).toContain('bg-npi-gray-200/30')
+		expect(html).toContain('rounded-npi-xs')
+		expect(html).toContain('mx-auto')
+		expect(html).toContain('[&amp;_tr&gt;*]:py-npi-6')
+	})
+
+	test('an unknown tone or alignment falls back to the defaults', () => {
+		const [table] = tableDocument.children
+		const html = renderToStaticMarkup(<RichTextView value={{ children: [{ ...table, tone: 'red', align: 'end' }] }} />)
+		expect(html).not.toContain('bg-npi-gray-200/30')
+		expect(html).not.toContain('mx-auto')
 	})
 
 	test('wide tables scroll inside their own wrapper (page never scrolls horizontally)', () => {
