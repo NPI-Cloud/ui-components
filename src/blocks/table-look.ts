@@ -2,7 +2,8 @@ import { type RichTextTableAlign, type RichTextTableTone } from './table-grid'
 
 /**
  * The system look of a rich-text table (Figma „Table" → „Příklady", variants white and grey), in
- * NPI tokens for the Tailwind v4 hosts (`RichTextView`, the rich-text editor):
+ * NPI tokens for the Tailwind v4 hosts (`RichTextView` on npi.cz, the mojeedu article renderer
+ * `RichTextTable`, the rich-text editor):
  *
  * - rows are divided by a 1 px `gray-200` (P 428) line, with no outer frame and no vertical lines;
  * - cells sit 24 px apart and rows 16 px (white) or 24 px (grey) from each divider; the first row
@@ -14,6 +15,9 @@ import { type RichTextTableAlign, type RichTextTableTone } from './table-grid'
  *   aligning a narrower table to the centre is meaningful.
  *
  * Header cells are bold; the cell's own `justify` aligns its text.
+ *
+ * The row dividers are a deliberate exception to the "no thin borders" rule of NPI-owned UI: the
+ * table design draws them, and they are what holds a multi-line table together. Keep them.
  */
 export type TableLookClassNames = { frame: string; table: string }
 
